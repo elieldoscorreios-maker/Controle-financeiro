@@ -1,339 +1,929 @@
-```html
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FinançasPro - Controle de Despesas e Previsão</title>
-    
-    <!-- PWA Meta Tags & Apple iOS Support -->
-    <meta name="theme-color" content="#10b981">
-    <meta name="description" content="Aplicativo pessoal para controle de despesas, receitas, gráficos e previsão financeira futura.">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="FinançasPro">
-    <link id="pwa-manifest-link" rel="manifest" href="">
-    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js para Gráficos Interativos -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- FontAwesome para Ícones -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        /* Estilos personalizados para barra de rolagem */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        /* Estilos exclusivos para impressão / PDF */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #print-area, #print-area * {
-                visibility: visible;
-            }
-            #print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                box-shadow: none !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FinançasPro - Controle de Despesas e Previsão</title>
+<meta name="theme-color" content="#10b981">
+<meta name="description" content="Aplicativo pessoal para controle de despesas, receitas, gráficos e previsão financeira futura.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FinançasPro">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; padding-bottom: env(safe-area-inset-bottom); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+a { color: #2563eb; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+.hidden { display: none !important; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+/* Header */
+header { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 30; }
+.header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: #059669; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.brand h1 { font-size: 18px; line-height: 1.2; color: #0f172a; }
+.brand p { font-size: 12px; color: #64748b; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.badge.off { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.badge.off .dot { background: #ef4444; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.month-picker { display: flex; align-items: center; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 2px; }
+.month-picker button { background: none; border: none; padding: 6px 8px; color: #475569; font-size: 14px; border-radius: 8px; }
+.month-picker button:hover { background: #fff; color: #2563eb; }
+.month-picker input { background: transparent; border: none; font-size: 14px; font-weight: 600; color: #1e293b; padding: 4px 6px; outline: none; cursor: pointer; }
+select, .input { background: #fff; border: 1px solid #e2e8f0; color: #334155; font-size: 14px; font-weight: 500; border-radius: 12px; padding: 8px 10px; outline: none; }
+select:focus, .input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px #bfdbfe; }
+.btn { border: none; border-radius: 12px; font-size: 14px; font-weight: 500; padding: 9px 14px; display: inline-flex; align-items: center; gap: 8px; transition: background .15s; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-dark:hover { background: #1e293b; }
+.btn-blue { background: #2563eb; color: #fff; }
+.btn-blue:hover { background: #1d4ed8; }
+.btn-green { background: #059669; color: #fff; }
+.btn-green:hover { background: #047857; }
+.btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+.btn-ghost:hover { background: #e2e8f0; }
+.btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.btn-danger:hover { background: #fecaca; }
+/* PWA banner */
+#pwa-install-banner { background: #0f172a; color: #fff; border-bottom: 1px solid #1e293b; }
+#pwa-install-banner .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; font-size: 13px; }
+/* Tabs */
+.tabs-desktop { background: #fff; border-bottom: 1px solid #e2e8f0; }
+.tabs-desktop nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; }
+.tab-btn { white-space: nowrap; padding: 8px 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 500; background: none; color: #475569; display: flex; align-items: center; gap: 8px; }
+.tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+.tab-btn.active { background: #eff6ff; color: #1d4ed8; }
+.mob-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid #e2e8f0; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); }
+.mob-tab-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #64748b; padding: 4px 8px; border-radius: 12px; }
+.mob-tab-btn.active { color: #2563eb; font-weight: 600; }
+/* Layout */
+main { padding: 24px 0 96px; }
+section.view { display: flex; flex-direction: column; gap: 24px; }
+.grid-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.card { background: #fff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.card h2 { font-size: 18px; color: #0f172a; }
+.card h3 { font-size: 16px; color: #0f172a; }
+.card .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.kpi-value { font-size: 24px; font-weight: 700; margin-top: 10px; }
+.kpi-sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+.pos { color: #059669; } .neg { color: #dc2626; } .indigo { color: #4f46e5; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.icon-box { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+canvas { width: 100%; }
+.chart-box { position: relative; min-height: 260px; }
+.empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 24px 0; }
+/* Lists */
+.tx-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.tx-item:last-child { border-bottom: none; }
+.tx-ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.tx-ico.inc { background: #ecfdf5; color: #059669; }
+.tx-ico.exp { background: #fef2f2; color: #dc2626; }
+.tx-main { flex: 1; min-width: 0; }
+.tx-desc { font-size: 14px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-meta { font-size: 12px; color: #64748b; }
+.tx-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.tag.paid { background: #ecfdf5; color: #047857; }
+.tag.pending { background: #fef9c3; color: #a16207; }
+.tag.forecast { background: #e0e7ff; color: #4338ca; }
+.tag.example { background: #f1f5f9; color: #64748b; }
+.bar-row { margin-bottom: 12px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.bar-track { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: #059669; border-radius: 999px; }
+/* Filters / table */
+.filters { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+td .amt { font-weight: 700; }
+.icon-btn { background: none; border: none; font-size: 15px; padding: 4px 6px; border-radius: 8px; }
+.icon-btn:hover { background: #f1f5f9; }
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.modal { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+.modal h2 { font-size: 18px; margin-bottom: 4px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+label + input, label + select { width: 100%; }
+.modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+/* Toast */
+#toast-container { position: fixed; bottom: 16px; right: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.25); max-width: 320px; }
+.toast.ok { background: #047857; }
+.toast.err { background: #b91c1c; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #475569; margin-top: 12px; }
+.legend span::before { content: "● "; }
+@media (max-width: 900px) {
+  .grid-kpi { grid-template-columns: 1fr 1fr; }
+  .grid-charts, .grid-2 { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .tabs-desktop { display: none; }
+  .mob-nav { display: flex; }
+  .filters { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  main { padding-bottom: 110px; }
+  .hide-sm { display: none !important; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+  .no-print { display: none !important; }
+}
+</style>
 </head>
-<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+<body>
+<div id="toast-container"></div>
 
-    <!-- Notificação Toast Customizada (Substitui alert) -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Cabeçalho Principal -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between h-auto py-3 md:h-16 gap-3">
-                <!-- Logo & Título + Status PWA -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-wallet text-lg"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-lg font-bold text-slate-900 leading-tight">FinançasPro</h1>
-                            <span id="network-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500">Gestão & Previsão Pessoal</p>
-                    </div>
-                </div>
-
-                <!-- Controles Globais: Período, Moeda, Instalar PWA e Novo Lançamento -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto justify-between md:justify-end">
-                    <!-- Seletor de Mês/Ano -->
-                    <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-                        <button onclick="changeMonth(-1)" class="p-1.5 text-slate-600 hover:text-brand-600 hover:bg-white rounded-lg transition" title="Mês Anterior">
-                            <i class="fa-solid fa-chevron-left text-xs"></i>
-                        </button>
-                        <input type="month" id="global-month-picker" onchange="handleMonthChange(this.value)" class="bg-transparent text-sm font-semibold text-slate-800 px-2 focus:outline-none cursor-pointer">
-                        <button onclick="changeMonth(1)" class="p-1.5 text-slate-600 hover:text-brand-600 hover:bg-white rounded-lg transition" title="Próximo Mês">
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-                        </button>
-                    </div>
-
-                    <!-- Seletor de Moeda -->
-                    <select id="currency-selector" onchange="changeCurrency(this.value)" class="bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer shadow-sm">
-                        <option value="EUR">€ EUR</option>
-                        <option value="BRL">R$ BRL</option>
-                        <option value="USD">$ USD</option>
-                    </select>
-
-                    <!-- Botão Instalar App / Kit PWA -->
-                    <button onclick="openPwaModal()" id="header-pwa-btn" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-2" title="Instalar no Celular ou Exportar PWA">
-                        <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
-                        <span class="hidden lg:inline">Instalar App</span>
-                    </button>
-
-                    <!-- Botão Novo Lançamento -->
-                    <button onclick="openTransactionModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i>
-                        <span class="hidden sm:inline">Novo Lançamento</span>
-                        <span class="sm:hidden">Novo</span>
-                    </button>
-                </div>
-            </div>
+<header class="no-print">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="logo">◈</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h1>FinançasPro</h1>
+          <span id="network-status-badge" class="badge"><span class="dot"></span> Online</span>
         </div>
-    </header>
-
-    <!-- Banner Discreto de Instalação Direta (aparece quando beforeinstallprompt dispara) -->
-    <div id="pwa-install-banner" class="hidden bg-slate-900 text-white border-b border-slate-800 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
-                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-download"></i>
-                </span>
-                <span>Instale o <strong>FinançasPro</strong> na tela inicial do seu celular para acesso rápido e offline!</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="triggerNativePwaInstall()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-3.5 py-1.5 rounded-lg transition">
-                    Instalar Agora
-                </button>
-                <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white p-1.5 text-xs" title="Fechar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-        </div>
+        <p>Gestão &amp; Previsão Pessoal</p>
+      </div>
     </div>
-
-    <!-- Navegação por Abas (Desktop / Tablet) -->
-    <div class="hidden sm:block bg-white border-b border-slate-200 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2" aria-label="Tabs">
-                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-brand-50 text-brand-700">
-                    <i class="fa-solid fa-chart-pie"></i> Visão Geral
-                </button>
-                <button onclick="switchTab('transactions')" id="tab-btn-transactions" class="tab-btn whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
-                    <i class="fa-solid fa-list-ul"></i> Lançamentos
-                </button>
-                <button onclick="switchTab('forecast')" id="tab-btn-forecast" class="tab-btn whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
-                    <i class="fa-solid fa-crystal-ball"></i> Previsão Futura
-                </button>
-                <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
-                    <i class="fa-solid fa-file-invoice"></i> Relatórios & Dados
-                </button>
-            </nav>
-        </div>
+    <div class="controls">
+      <div class="month-picker">
+        <button onclick="changeMonth(-1)" title="Mês Anterior">‹</button>
+        <input type="month" id="global-month-picker" onchange="handleMonthChange(this.value)">
+        <button onclick="changeMonth(1)" title="Próximo Mês">›</button>
+      </div>
+      <select id="currency-selector" onchange="changeCurrency(this.value)" title="Moeda">
+        <option value="EUR">€ EUR</option>
+        <option value="BRL">R$ BRL</option>
+        <option value="USD">$ USD</option>
+      </select>
+      <button onclick="openPwaModal()" id="header-pwa-btn" class="btn btn-dark" title="Instalar no telemóvel ou exportar PWA">▣ <span class="hide-sm">Instalar App</span></button>
+      <button onclick="openTransactionModal()" class="btn btn-blue">＋ <span class="hide-sm">Novo Lançamento</span><span class="hide-sm" style="display:none"></span></button>
     </div>
+  </div>
+</header>
 
-    <!-- Navegação Inferior Mobile-First (App Bar no Celular) -->
-    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 no-print" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
-        <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="mob-tab-btn flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-xl text-brand-600 font-semibold text-[11px]">
-            <i class="fa-solid fa-chart-pie text-base"></i>
-            <span>Início</span>
-        </button>
-        <button onclick="switchTab('transactions')" id="mob-tab-transactions" class="mob-tab-btn flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-xl text-slate-500 font-medium text-[11px]">
-            <i class="fa-solid fa-list-ul text-base"></i>
-            <span>Extrato</span>
-        </button>
-        <button onclick="switchTab('forecast')" id="mob-tab-forecast" class="mob-tab-btn flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-xl text-slate-500 font-medium text-[11px]">
-            <i class="fa-solid fa-crystal-ball text-base"></i>
-            <span>Previsão</span>
-        </button>
-        <button onclick="switchTab('reports')" id="mob-tab-reports" class="mob-tab-btn flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-xl text-slate-500 font-medium text-[11px]">
-            <i class="fa-solid fa-file-invoice text-base"></i>
-            <span>Relatórios</span>
-        </button>
+<div id="pwa-install-banner" class="hidden no-print">
+  <div class="wrap">
+    <div>⬇ Instale o <strong>FinançasPro</strong> na tela inicial do seu telemóvel para acesso rápido e offline!</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="triggerNativePwaInstall()" class="btn btn-green" style="padding:6px 12px;font-size:12px;">Instalar Agora</button>
+      <button onclick="dismissInstallBanner()" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" title="Fechar">✕</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-desktop no-print">
+  <div class="wrap">
+    <nav aria-label="Tabs">
+      <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active">◧ Visão Geral</button>
+      <button onclick="switchTab('transactions')" id="tab-btn-transactions" class="tab-btn">☰ Lançamentos</button>
+      <button onclick="switchTab('forecast')" id="tab-btn-forecast" class="tab-btn">✦ Previsão Futura</button>
+      <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn">▤ Relatórios &amp; Dados</button>
     </nav>
+  </div>
+</div>
 
-    <!-- Conteúdo Principal -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:pb-8 space-y-6">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo Previsto (+90 dias)</span>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <h2 id="kpi-forecast-balance" class="text-2xl font-bold text-indigo-600">€ 0,00</h2>
-                        <p id="kpi-forecast-sub" class="text-xs text-slate-500 mt-1">Considerando agendamentos futuros</p>
-                    </div>
-                </div>
-            </div>
+<nav class="mob-nav no-print">
+  <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="mob-tab-btn active">◧<span>Início</span></button>
+  <button onclick="switchTab('transactions')" id="mob-tab-transactions" class="mob-tab-btn">☰<span>Extrato</span></button>
+  <button onclick="switchTab('forecast')" id="mob-tab-forecast" class="mob-tab-btn">✦<span>Previsão</span></button>
+  <button onclick="switchTab('reports')" id="mob-tab-reports" class="mob-tab-btn">▤<span>Relatórios</span></button>
+</nav>
 
-            <!-- Área de Gráficos Interativos -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Gráfico 1: Evolução Mensal & Previsão (Barras + Linha) -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-900">Fluxo de Caixa: Histórico & Previsão</h3>
-                            <p class="text-xs text-slate-500">Entradas, Saídas e Saldo Projetado (Mês anterior + Próximos 5 meses)</p>
-                        </div>
-                        <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg">Projeção Dinâmica</span>
-                    </div>
-                    <div class="relative flex-1 min-h-[280px] w-full">
-                        <canvas id="cashflowChart"></canvas>
-                    </div>
-                </div>
+<main class="wrap">
 
-                <!-- Gráfico 2: Despesas por Categoria (Rosca) -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="text-base font-bold text-slate-900">Despesas por Categoria</h3>
-                        <p class="text-xs text-slate-500">Distribuição no mês selecionado</p>
-                    </div>
-                    <div class="relative flex-1 min-h-[240px] w-full flex items-center justify-center">
-                        <canvas id="categoryChart"></canvas>
-                        <div id="category-chart-empty" class="hidden text-center text-slate-400 text-sm">
-                            <i class="fa-solid fa-chart-pie text-3xl mb-2 opacity-40"></i>
-                            <p>Sem despesas registadas neste mês.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <!-- ============ ABA 1: VISÃO GERAL ============ -->
+  <section id="view-dashboard" class="view">
+    <div class="grid-kpi">
+      <div class="card">
+        <div class="row-between"><span class="kpi-label">Saldo Atual</span><div class="icon-box" style="background:#ecfdf5;color:#059669;">◈</div></div>
+        <div class="kpi-value" id="kpi-balance">€ 0,00</div>
+        <p class="kpi-sub" id="kpi-balance-sub">Receitas menos despesas pagas</p>
+      </div>
+      <div class="card">
+        <div class="row-between"><span class="kpi-label">Receitas do Mês</span><div class="icon-box" style="background:#ecfdf5;color:#059669;">↑</div></div>
+        <div class="kpi-value pos" id="kpi-income">€ 0,00</div>
+        <p class="kpi-sub" id="kpi-income-sub">Entradas no mês selecionado</p>
+      </div>
+      <div class="card">
+        <div class="row-between"><span class="kpi-label">Despesas do Mês</span><div class="icon-box" style="background:#fef2f2;color:#dc2626;">↓</div></div>
+        <div class="kpi-value neg" id="kpi-expense">€ 0,00</div>
+        <p class="kpi-sub" id="kpi-expense-sub">Saídas no mês selecionado</p>
+      </div>
+      <div class="card">
+        <div class="row-between"><span class="kpi-label">Saldo Previsto (+90 dias)</span><div class="icon-box" style="background:#eef2ff;color:#4f46e5;">▦</div></div>
+        <div class="kpi-value indigo" id="kpi-forecast-balance">€ 0,00</div>
+        <p class="kpi-sub" id="kpi-forecast-sub">Considerando agendamentos futuros</p>
+      </div>
+    </div>
 
-            <!-- Últimos Lançamentos e Próximos Vencimentos -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Pendentes / Próximos a Vencer no Mês -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-900">Pendentes / Previstos no Mês</h3>
-                            <p class="text-xs text-slate-500">Contas a pagar ou receber agendadas</p>
-                        </div>
-                        <button onclick="switchTab('transactions')" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Ver todos &rarr;</button>
-                    </div>
-                    <div id="dashboard-pending-list" class="space-y-3">
-                        <!-- Preenchido via JS -->
-                    </div>
-                </div>
+    <div class="grid-charts">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:16px;">
+          <div><h3>Fluxo de Caixa: Histórico &amp; Previsão</h3><p class="sub">Entradas, Saídas e Saldo Projetado (Mês anterior + Próximos 5 meses)</p></div>
+          <span class="tag forecast">Projeção Dinâmica</span>
+        </div>
+        <div class="chart-box"><canvas id="cashflowChart" height="280"></canvas></div>
+        <div class="legend"><span style="color:#059669;">Receitas</span><span style="color:#dc2626;">Despesas</span><span style="color:#4f46e5;">Saldo projetado</span></div>
+      </div>
+      <div class="card">
+        <div style="margin-bottom:16px;"><h3>Despesas por Categoria</h3><p class="sub">Distribuição no mês selecionado</p></div>
+        <div class="chart-box" style="display:flex;align-items:center;justify-content:center;"><canvas id="categoryChart" height="240" style="max-width:260px;"></canvas></div>
+        <div id="category-chart-empty" class="empty hidden">Sem despesas registadas neste mês.</div>
+        <div id="category-legend" class="legend"></div>
+      </div>
+    </div>
 
-                <!-- Resumo por Categoria (Barra de Progresso) -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-900">Top Categorias de Gasto</h3>
-                            <p class="text-xs text-slate-500">Onde o seu dinheiro está a ser aplicado</p>
-                        </div>
-                    </div>
-                    <div id="dashboard-category-bars" class="space-y-3">
-                        <!-- Preenchido via JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
+    <div class="grid-2">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:16px;">
+          <div><h3>Pendentes / Previstos no Mês</h3><p class="sub">Contas a pagar ou receber agendadas</p></div>
+          <button onclick="switchTab('transactions')" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Ver todos →</button>
+        </div>
+        <div id="dashboard-pending-list"></div>
+      </div>
+      <div class="card">
+        <div style="margin-bottom:16px;"><h3>Top Categorias de Gasto</h3><p class="sub">Onde o seu dinheiro está a ser aplicado</p></div>
+        <div id="dashboard-category-bars"></div>
+      </div>
+    </div>
+  </section>
 
-        <!-- ========================================== -->
-        <!-- ABA 2: GESTÃO DE LANÇAMENTOS               -->
-        <!-- ========================================== -->
-        <section id="view-transactions" class="hidden space-y-6">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Lançamentos do Período</h2>
-                        <p class="text-xs text-slate-500">Gerencie entradas, saídas, parcelas e status de pagamento</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="openTransactionModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition flex items-center gap-2">
-                            <i class="fa-solid fa-plus"></i> Adicionar Lançamento
-                        </button>
-                    </div>
-                </div>
+  <!-- ============ ABA 2: LANÇAMENTOS ============ -->
+  <section id="view-transactions" class="view hidden">
+    <div class="card">
+      <div class="row-between">
+        <div><h2>Lançamentos do Período</h2><p class="sub">Gerencie entradas, saídas, parcelas e status de pagamento</p></div>
+        <button onclick="openTransactionModal()" class="btn btn-blue">＋ Adicionar Lançamento</button>
+      </div>
+      <div class="filters">
+        <input type="text" id="filter-search" oninput="renderTransactionsTable()" placeholder="Pesquisar descrição..." class="input">
+        <select id="filter-type" onchange="renderTransactionsTable()">
+          <option value="all">Todos os Tipos (Entradas e Saídas)</option>
+          <option value="income">Apenas Entradas (+)</option>
+          <option value="expense">Apenas Saídas (-)</option>
+        </select>
+        <select id="filter-category" onchange="renderTransactionsTable()">
+          <option value="all">Todas as Categorias</option>
+        </select>
+        <select id="filter-status" onchange="renderTransactionsTable()">
+          <option value="all">Todos os Status</option>
+          <option value="paid">Pago / Recebido</option>
+          <option value="pending">Pendente</option>
+          <option value="forecast">Previsto</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;margin-top:16px;">
+        <table>
+          <thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Status</th><th style="text-align:right;">Valor</th><th></th></tr></thead>
+          <tbody id="transactions-tbody"></tbody>
+        </table>
+        <div id="transactions-empty" class="empty hidden">Nenhum lançamento neste período. Toque em “Adicionar Lançamento”.</div>
+      </div>
+      <div class="row-between" style="margin-top:16px;">
+        <span class="sub" id="transactions-count"></span>
+        <span class="sub">Totais do período: <strong id="transactions-total" class="pos"></strong></span>
+      </div>
+    </div>
+  </section>
 
-                <!-- Filtros e Pesquisa -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-                    <div class="relative">
-                        <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400 text-sm"></i>
-                        <input type="text" id="filter-search" oninput="renderTransactionsTable()" placeholder="Pesquisar descrição..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                    <select id="filter-type" onchange="renderTransactionsTable()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="all">Todos os Tipos (Entradas e Saídas)</option>
-                        <option value="income">Apenas Entradas (+)</option>
-                        <option value="expense">Apenas Saídas (-)</option>
-                    </select>
-                    <select id="filter-category" onchange="renderTransactionsTable()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="all">Todas as Categorias</option>
-                        <!-- Preenchido dinamicamente -->
-                    </select>
-                    <select id="filter-status" onchange="renderTransactionsTable()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="all">Todos os Status</option>
-                        <option value="paid">Pago / Recebido</option>
-                        <option value="pending">Pende
+  <!-- ============ ABA 3: PREVISÃO FUTURA ============ -->
+  <section id="view-forecast" class="view hidden">
+    <div class="card">
+      <div><h2>Previsão Futura — Próximos 90 dias</h2><p class="sub">Saldo projetado com base nos lançamentos pendentes e previstos</p></div>
+      <div class="grid-kpi" style="margin-top:16px;">
+        <div class="card" style="box-shadow:none;"><span class="kpi-label">Saldo hoje</span><div class="kpi-value" id="fc-today" style="font-size:20px;">€ 0,00</div></div>
+        <div class="card" style="box-shadow:none;"><span class="kpi-label">A receber (90 dias)</span><div class="kpi-value pos" id="fc-in" style="font-size:20px;">€ 0,00</div></div>
+        <div class="card" style="box-shadow:none;"><span class="kpi-label">A pagar (90 dias)</span><div class="kpi-value neg" id="fc-out" style="font-size:20px;">€ 0,00</div></div>
+        <div class="card" style="box-shadow:none;"><span class="kpi-label">Saldo em 90 dias</span><div class="kpi-value indigo" id="fc-end" style="font-size:20px;">€ 0,00</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Evolução do saldo projetado</h3>
+      <p class="sub">Mês a mês, nos próximos 3 meses</p>
+      <div style="overflow-x:auto;margin-top:12px;">
+        <table>
+          <thead><tr><th>Mês</th><th style="text-align:right;">Receitas previstas</th><th style="text-align:right;">Despesas previstas</th><th style="text-align:right;">Saldo no fim do mês</th></tr></thead>
+          <tbody id="forecast-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Lançamentos futuros</h3>
+      <p class="sub">Pendentes e previstos nos próximos 90 dias — toque para editar</p>
+      <div id="forecast-list" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 4: RELATÓRIOS & DADOS ============ -->
+  <section id="view-reports" class="view hidden">
+    <div class="card" id="print-area">
+      <h2>Relatórios &amp; Dados</h2>
+      <p class="sub">Resumo do mês selecionado — use “Imprimir / PDF” para guardar</p>
+      <div style="overflow-x:auto;margin-top:16px;">
+        <table>
+          <thead><tr><th>Categoria</th><th style="text-align:right;">Receitas</th><th style="text-align:right;">Despesas</th><th style="text-align:right;">Líquido</th></tr></thead>
+          <tbody id="reports-tbody"></tbody>
+        </table>
+      </div>
+      <h3 style="margin-top:24px;">Últimos 6 meses</h3>
+      <div style="overflow-x:auto;margin-top:12px;">
+        <table>
+          <thead><tr><th>Mês</th><th style="text-align:right;">Receitas</th><th style="text-align:right;">Despesas</th><th style="text-align:right;">Líquido</th></tr></thead>
+          <tbody id="reports-months-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card no-print">
+      <h3>Os seus dados</h3>
+      <p class="sub">Tudo fica guardado apenas neste telemóvel (armazenamento local). Não há conta nem servidor.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <button onclick="exportData('json')" class="btn btn-ghost">⬇ Exportar JSON</button>
+        <button onclick="exportData('csv')" class="btn btn-ghost">⬇ Exportar CSV</button>
+        <button onclick="window.print()" class="btn btn-ghost">⎙ Imprimir / PDF</button>
+        <button onclick="removeExamples()" class="btn btn-ghost">Remover lançamentos de exemplo</button>
+        <button onclick="resetAll()" class="btn btn-danger">Apagar todos os dados</button>
+      </div>
+      <p class="sub" style="margin-top:12px;" id="data-count"></p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MODAL: NOVO/EDITAR LANÇAMENTO ============ -->
+<div id="tx-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeTransactionModal()">
+  <div class="modal">
+    <h2 id="tx-modal-title">Novo Lançamento</h2>
+    <p class="sub">Registe uma entrada ou saída</p>
+    <form id="tx-form" onsubmit="saveTransaction(event)">
+      <div class="form-grid">
+        <div class="full"><label for="f-desc">Descrição</label><input id="f-desc" class="input" required placeholder="Ex.: Supermercado" style="width:100%;"></div>
+        <div><label for="f-amount">Valor</label><input id="f-amount" class="input" type="number" min="0" step="0.01" required placeholder="0,00" style="width:100%;"></div>
+        <div><label for="f-date">Data</label><input id="f-date" class="input" type="date" required style="width:100%;"></div>
+        <div><label for="f-type">Tipo</label><select id="f-type" onchange="fillCategories('f-category', this.value)" style="width:100%;"><option value="expense">Saída (−)</option><option value="income">Entrada (+)</option></select></div>
+        <div><label for="f-category">Categoria</label><select id="f-category" style="width:100%;"></select></div>
+        <div class="full"><label for="f-status">Status</label><select id="f-status" style="width:100%;"><option value="paid">Pago / Recebido</option><option value="pending">Pendente</option><option value="forecast">Previsto</option></select></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="tx-delete-btn" onclick="deleteTransaction()" class="btn btn-danger hidden">Apagar</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" onclick="closeTransactionModal()" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-blue">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: INSTALAR APP (PWA) ============ -->
+<div id="pwa-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closePwaModal()">
+  <div class="modal">
+    <h2>Instalar o FinançasPro</h2>
+    <p class="sub">O FinançasPro funciona offline e guarda os dados no seu telemóvel.</p>
+    <div style="margin-top:16px;font-size:14px;line-height:1.7;color:#334155;">
+      <p><strong>Nesta versão (APK):</strong> a app já está instalada no seu telemóvel — não precisa de instalar mais nada.</p>
+      <p style="margin-top:8px;"><strong>Se abrir no navegador:</strong> no Android, toque no menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. No iPhone, toque em Partilhar e depois em “Adicionar à Tela de Início”.</p>
+    </div>
+    <div class="modal-actions">
+      <button onclick="triggerNativePwaInstall()" class="btn btn-green">Instalar Agora</button>
+      <button onclick="closePwaModal()" class="btn btn-ghost">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Estado e dados ================= */
+var LS_KEY = "financaspro_tx_v1";
+var LS_CUR = "financaspro_currency_v1";
+var LS_MONTH = "financaspro_month_v1";
+var CATEGORIES = {
+  income: ["Salário", "Freelance", "Vendas", "Reembolso", "Outros"],
+  expense: ["Alimentação", "Moradia", "Transporte", "Contas", "Lazer", "Saúde", "Educação", "Compras", "Outros"]
+};
+var CAT_COLORS = ["#059669", "#2563eb", "#dc2626", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#475569", "#f59e0b"];
+var RATES = { EUR: 1, BRL: 6.35, USD: 1.16 };
+var SYMBOLS = { EUR: "€", BRL: "R$", USD: "$" };
+var LOCALES = { EUR: "pt-PT", BRL: "pt-BR", USD: "en-US" };
+
+var state = {
+  tx: [],
+  currency: localStorage.getItem(LS_CUR) || "EUR",
+  month: localStorage.getItem(LS_MONTH) || currentMonthKey(),
+  tab: "dashboard",
+  editingId: null,
+  deferredPrompt: null
+};
+
+function currentMonthKey() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function monthLabel(key) {
+  var parts = key.split("-");
+  var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+  return d.toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+}
+function shiftMonth(key, delta) {
+  var p = key.split("-");
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + delta, 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function uid() { return "tx" + Date.now().toString(36) + Math.floor(Math.random() * 10000); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+function seedTransactions() {
+  var m = currentMonthKey();
+  var prev = shiftMonth(m, -1), next = shiftMonth(m, 1);
+  function d(key, day) { return key + "-" + String(day).padStart(2, "0"); }
+  return [
+    { id: uid(), desc: "Salário", amount: 2500, type: "income", category: "Salário", date: d(m, 5), status: "paid", example: true },
+    { id: uid(), desc: "Freelance — projeto site", amount: 450, type: "income", category: "Freelance", date: d(m, 2), status: "paid", example: true },
+    { id: uid(), desc: "Supermercado", amount: 320, type: "expense", category: "Alimentação", date: d(m, 3), status: "paid", example: true },
+    { id: uid(), desc: "Renda da casa", amount: 850, type: "expense", category: "Moradia", date: d(m, 1), status: "paid", example: true },
+    { id: uid(), desc: "Eletricidade", amount: 95, type: "expense", category: "Contas", date: d(m, 6), status: "paid", example: true },
+    { id: uid(), desc: "Internet", amount: 45, type: "expense", category: "Contas", date: d(m, 20), status: "pending", example: true },
+    { id: uid(), desc: "Ginásio", amount: 40, type: "expense", category: "Saúde", date: d(m, 15), status: "pending", example: true },
+    { id: uid(), desc: "Salário (previsto)", amount: 2500, type: "income", category: "Salário", date: d(next, 5), status: "forecast", example: true },
+    { id: uid(), desc: "Renda da casa (prevista)", amount: 850, type: "expense", category: "Moradia", date: d(next, 1), status: "forecast", example: true },
+    { id: uid(), desc: "Supermercado", amount: 280, type: "expense", category: "Alimentação", date: d(prev, 28), status: "paid", example: true },
+    { id: uid(), desc: "Salário", amount: 2500, type: "income", category: "Salário", date: d(prev, 5), status: "paid", example: true }
+  ];
+}
+function loadTx() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) { state.tx = JSON.parse(raw); return; }
+  } catch (e) { state.tx = []; }
+  state.tx = seedTransactions();
+  saveTx();
+}
+function saveTx() { try { localStorage.setItem(LS_KEY, JSON.stringify(state.tx)); } catch (e) {} }
+
+/* ================= Formatação / moeda ================= */
+function fmt(value) {
+  var cur = state.currency;
+  var converted = value * RATES[cur];
+  try {
+    return new Intl.NumberFormat(LOCALES[cur], { style: "currency", currency: cur }).format(converted);
+  } catch (e) {
+    return SYMBOLS[cur] + " " + converted.toFixed(2).replace(".", ",");
+  }
+}
+function fmtSigned(value, type) {
+  var sign = type === "income" ? "+ " : "− ";
+  return sign + fmt(Math.abs(value));
+}
+function statusLabel(s) { return s === "paid" ? "Pago / Recebido" : s === "pending" ? "Pendente" : "Previsto"; }
+
+/* ================= Toast ================= */
+function toast(msg, kind) {
+  var box = document.getElementById("toast-container");
+  var el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () { el.remove(); }, 3500);
+}
+
+/* ================= Navegação ================= */
+function switchTab(name) {
+  state.tab = name;
+  ["dashboard", "transactions", "forecast", "reports"].forEach(function (t) {
+    document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+    var b = document.getElementById("tab-btn-" + t);
+    if (b) b.classList.toggle("active", t === name);
+    var m = document.getElementById("mob-tab-" + t);
+    if (m) m.classList.toggle("active", t === name);
+  });
+  if (name === "transactions") renderTransactionsTable();
+  if (name === "forecast") renderForecast();
+  if (name === "reports") renderReports();
+  if (name === "dashboard") renderDashboard();
+  window.scrollTo(0, 0);
+}
+function changeMonth(delta) {
+  state.month = shiftMonth(state.month, delta);
+  localStorage.setItem(LS_MONTH, state.month);
+  document.getElementById("global-month-picker").value = state.month;
+  renderAll();
+}
+function handleMonthChange(value) {
+  if (!value) return;
+  state.month = value;
+  localStorage.setItem(LS_MONTH, state.month);
+  renderAll();
+}
+function changeCurrency(code) {
+  state.currency = code;
+  localStorage.setItem(LS_CUR, code);
+  renderAll();
+  toast("Moeda alterada para " + code + ".");
+}
+
+/* ================= Cálculos ================= */
+function monthTx(key) { return state.tx.filter(function (t) { return t.date.slice(0, 7) === key; }); }
+function sumTx(list, type) {
+  return list.filter(function (t) { return !type || t.type === type; })
+    .reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+}
+function balancePaid() {
+  return state.tx.filter(function (t) { return t.status === "paid"; })
+    .reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+}
+function forecastBalance() {
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var end = new Date(today); end.setDate(end.getDate() + 90);
+  var extra = state.tx.filter(function (t) {
+    if (t.status === "paid") return false;
+    var d = new Date(t.date + "T00:00:00");
+    return d >= today && d <= end;
+  }).reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+  return balancePaid() + extra;
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard() {
+  var mtx = monthTx(state.month);
+  var inc = mtx.filter(function (t) { return t.type === "income"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+  var exp = mtx.filter(function (t) { return t.type === "expense"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+  var bal = balancePaid();
+  document.getElementById("kpi-balance").textContent = fmt(bal);
+  document.getElementById("kpi-balance").className = "kpi-value " + (bal >= 0 ? "pos" : "neg");
+  document.getElementById("kpi-income").textContent = fmt(inc);
+  document.getElementById("kpi-expense").textContent = fmt(exp);
+  var fc = forecastBalance();
+  document.getElementById("kpi-forecast-balance").textContent = fmt(fc);
+  document.getElementById("kpi-forecast-balance").className = "kpi-value " + (fc >= 0 ? "indigo" : "neg");
+  document.getElementById("kpi-forecast-sub").textContent = "Considerando agendamentos futuros (" + monthLabel(state.month) + " + 90 dias)";
+  document.getElementById("kpi-income-sub").textContent = "Entradas em " + monthLabel(state.month);
+  document.getElementById("kpi-expense-sub").textContent = "Saídas em " + monthLabel(state.month);
+
+  var pend = mtx.filter(function (t) { return t.status !== "paid"; })
+    .sort(function (a, b) { return a.date.localeCompare(b.date); });
+  var pl = document.getElementById("dashboard-pending-list");
+  pl.innerHTML = pend.length ? pend.map(function (t) {
+    return '<div class="tx-item"><div class="tx-ico ' + (t.type === "income" ? "inc" : "exp") + '">' + (t.type === "income" ? "↑" : "↓") + '</div>' +
+      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + fmtDate(t.date) + '</div></div>' +
+      '<span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span>' +
+      '<span class="tx-amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></div>";
+  }).join("") : '<div class="empty">Nenhum lançamento pendente ou previsto neste mês.</div>';
+
+  var byCat = {};
+  mtx.filter(function (t) { return t.type === "expense"; }).forEach(function (t) { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
+  var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
+  var bars = document.getElementById("dashboard-category-bars");
+  bars.innerHTML = cats.length ? cats.slice(0, 5).map(function (c, i) {
+    var pct = exp ? Math.round(byCat[c] / exp * 100) : 0;
+    return '<div class="bar-row"><div class="bar-label"><span>' + esc(c) + '</span><strong>' + fmt(byCat[c]) + " · " + pct + '%</strong></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + "%;background:" + CAT_COLORS[i % CAT_COLORS.length] + '"></div></div></div>';
+  }).join("") : '<div class="empty">Sem despesas neste mês.</div>';
+
+  drawCashflow();
+  drawDoughnut(byCat, exp);
+}
+function fmtDate(iso) {
+  var p = iso.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+
+/* ================= Gráficos (canvas, sem dependências) ================= */
+function setupCanvas(cv, hCss) {
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || cv.parentElement.clientWidth || 600;
+  cv.width = w * dpr; cv.height = hCss * dpr;
+  cv.style.height = hCss + "px";
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: hCss };
+}
+function drawCashflow() {
+  var cv = document.getElementById("cashflowChart");
+  if (!cv) return;
+  var s = setupCanvas(cv, 280), ctx = s.ctx, W = s.w, H = s.h;
+  ctx.clearRect(0, 0, W, H);
+  var months = [];
+  for (var i = -1; i <= 4; i++) months.push(shiftMonth(state.month, i));
+  var data = months.map(function (k) {
+    var list = monthTx(k);
+    var inc = list.filter(function (t) { return t.type === "income"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    var exp = list.filter(function (t) { return t.type === "expense"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    return { key: k, inc: inc, exp: exp };
+  });
+  var maxV = Math.max.apply(null, data.map(function (d) { return Math.max(d.inc, d.exp); }).concat([1]));
+  var padL = 8, padB = 26, padT = 24, plotH = H - padT - padB, plotW = W - padL * 2;
+  var slot = plotW / data.length, barW = Math.min(26, (slot - 16) / 2);
+  var base = balancePaid();
+  var before = state.tx.filter(function (t) { return t.date.slice(0, 7) < months[0]; })
+    .reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+  var running = before, linePts = [];
+  data.forEach(function (d, i) {
+    var cx = padL + slot * i + slot / 2;
+    var ih = d.inc / maxV * plotH, eh = d.exp / maxV * plotH;
+    ctx.fillStyle = "#059669";
+    ctx.fillRect(cx - barW - 2, padT + plotH - ih, barW, ih);
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(cx + 2, padT + plotH - eh, barW, eh);
+    running += d.inc - d.exp;
+    linePts.push({ x: cx, y: padT + plotH - Math.min(running, maxV * 2) / (maxV * 2) * plotH });
+    ctx.fillStyle = "#64748b";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(monthLabel(d.key).slice(0, 3) + " " + d.key.slice(2, 4), cx, H - 8);
+    ctx.fillStyle = "#059669";
+    ctx.fillText(fmt(d.inc).replace(",00", ""), cx - barW / 2 - 2, padT + plotH - ih - 4);
+  });
+  ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 2; ctx.beginPath();
+  linePts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.stroke();
+  linePts.forEach(function (p) { ctx.fillStyle = "#4f46e5"; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); });
+}
+function drawDoughnut(byCat, total) {
+  var cv = document.getElementById("categoryChart");
+  var empty = document.getElementById("category-chart-empty");
+  var legend = document.getElementById("category-legend");
+  if (!cv) return;
+  var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
+  empty.classList.toggle("hidden", cats.length > 0);
+  cv.style.display = cats.length ? "" : "none";
+  legend.innerHTML = cats.map(function (c, i) {
+    return '<span style="color:' + CAT_COLORS[i % CAT_COLORS.length] + '">' + esc(c) + " — " + fmt(byCat[c]) + "</span>";
+  }).join("");
+  if (!cats.length) return;
+  var s = setupCanvas(cv, 240), ctx = s.ctx;
+  var cx = s.w / 2, cy = s.h / 2, r = Math.min(s.w, s.h) / 2 - 12, ir = r * 0.55;
+  var start = -Math.PI / 2;
+  cats.forEach(function (c, i) {
+    var a = byCat[c] / total * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, start + a);
+    ctx.closePath();
+    ctx.fillStyle = CAT_COLORS[i % CAT_COLORS.length];
+    ctx.fill();
+    start += a;
+  });
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath(); ctx.arc(cx, cy, ir, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(fmt(total), cx, cy + 5);
+}
+
+/* ================= Lançamentos ================= */
+function fillCategories(selectId, type) {
+  var sel = document.getElementById(selectId);
+  sel.innerHTML = CATEGORIES[type].map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+}
+function renderTransactionsTable() {
+  var q = (document.getElementById("filter-search").value || "").toLowerCase();
+  var ft = document.getElementById("filter-type").value;
+  var fc = document.getElementById("filter-category").value;
+  var fs = document.getElementById("filter-status").value;
+  var catSel = document.getElementById("filter-category");
+  if (catSel.options.length <= 1) {
+    var all = CATEGORIES.income.concat(CATEGORIES.expense).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    catSel.innerHTML = '<option value="all">Todas as Categorias</option>' + all.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+    catSel.value = fc;
+  }
+  var list = monthTx(state.month).filter(function (t) {
+    if (q && t.desc.toLowerCase().indexOf(q) === -1 && t.category.toLowerCase().indexOf(q) === -1) return false;
+    if (ft !== "all" && t.type !== ft) return false;
+    if (fc !== "all" && t.category !== fc) return false;
+    if (fs !== "all" && t.status !== fs) return false;
+    return true;
+  }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  var tb = document.getElementById("transactions-tbody");
+  tb.innerHTML = list.map(function (t) {
+    return "<tr><td><strong>" + esc(t.desc) + "</strong>" + (t.example ? ' <span class="tag example">exemplo</span>' : "") +
+      "</td><td>" + esc(t.category) + "</td><td>" + fmtDate(t.date) + '</td><td><span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span></td>' +
+      '<td style="text-align:right;"><span class="amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></td>" +
+      '<td style="text-align:right;white-space:nowrap;"><button class="icon-btn" onclick="openTransactionModal(\'' + t.id + '\')" title="Editar">✎</button>' +
+      '<button class="icon-btn" onclick="deleteTransaction(\'' + t.id + '\')" title="Apagar">🗑</button></td></tr>';
+  }).join("");
+  document.getElementById("transactions-empty").classList.toggle("hidden", list.length > 0);
+  document.getElementById("transactions-count").textContent = list.length + " lançamento(s) no período";
+  var tot = list.reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+  var tt = document.getElementById("transactions-total");
+  tt.textContent = fmt(tot);
+  tt.className = tot >= 0 ? "pos" : "neg";
+}
+
+/* ================= Previsão ================= */
+function renderForecast() {
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var end = new Date(today); end.setDate(end.getDate() + 90);
+  var fut = state.tx.filter(function (t) {
+    if (t.status === "paid") return false;
+    var d = new Date(t.date + "T00:00:00");
+    return d >= today && d <= end;
+  }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+  var inn = fut.filter(function (t) { return t.type === "income"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+  var out = fut.filter(function (t) { return t.type === "expense"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+  document.getElementById("fc-today").textContent = fmt(balancePaid());
+  document.getElementById("fc-in").textContent = fmt(inn);
+  document.getElementById("fc-out").textContent = fmt(out);
+  document.getElementById("fc-end").textContent = fmt(forecastBalance());
+  var tb = document.getElementById("forecast-tbody");
+  var run = balancePaid(), rows = "";
+  for (var i = 0; i < 3; i++) {
+    var key = shiftMonth(currentMonthKey(), i);
+    var list = monthTx(key);
+    var mi = list.filter(function (t) { return t.type === "income"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    var me = list.filter(function (t) { return t.type === "expense"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    run += mi - me;
+    rows += "<tr><td>" + monthLabel(key) + '</td><td style="text-align:right;" class="pos">' + fmt(mi) + '</td><td style="text-align:right;" class="neg">' + fmt(me) + '</td><td style="text-align:right;"><strong>' + fmt(run) + "</strong></td></tr>";
+  }
+  tb.innerHTML = rows;
+  var fl = document.getElementById("forecast-list");
+  fl.innerHTML = fut.length ? fut.map(function (t) {
+    return '<div class="tx-item" onclick="openTransactionModal(\'' + t.id + '\')" style="cursor:pointer;"><div class="tx-ico ' + (t.type === "income" ? "inc" : "exp") + '">' + (t.type === "income" ? "↑" : "↓") + '</div>' +
+      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + fmtDate(t.date) + '</div></div>' +
+      '<span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span>' +
+      '<span class="tx-amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></div>";
+  }).join("") : '<div class="empty">Nenhum lançamento futuro nos próximos 90 dias.</div>';
+}
+
+/* ================= Relatórios ================= */
+function renderReports() {
+  var mtx = monthTx(state.month);
+  var byCat = {};
+  mtx.forEach(function (t) {
+    byCat[t.category] = byCat[t.category] || { inc: 0, exp: 0 };
+    if (t.type === "income") byCat[t.category].inc += t.amount; else byCat[t.category].exp += t.amount;
+  });
+  var cats = Object.keys(byCat).sort(function (a, b) { return (byCat[b].inc + byCat[b].exp) - (byCat[a].inc + byCat[a].exp); });
+  document.getElementById("reports-tbody").innerHTML = cats.length ? cats.map(function (c) {
+    var v = byCat[c];
+    return "<tr><td>" + esc(c) + '</td><td style="text-align:right;" class="pos">' + fmt(v.inc) + '</td><td style="text-align:right;" class="neg">' + fmt(v.exp) + '</td><td style="text-align:right;"><strong>' + fmt(v.inc - v.exp) + "</strong></td></tr>";
+  }).join("") : '<tr><td colspan="4" class="empty">Sem dados neste mês.</td></tr>';
+  var rows = "";
+  for (var i = 5; i >= 0; i--) {
+    var key = shiftMonth(state.month, -i);
+    var list = monthTx(key);
+    var mi = list.filter(function (t) { return t.type === "income"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    var me = list.filter(function (t) { return t.type === "expense"; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    rows += "<tr><td>" + monthLabel(key) + '</td><td style="text-align:right;" class="pos">' + fmt(mi) + '</td><td style="text-align:right;" class="neg">' + fmt(me) + '</td><td style="text-align:right;"><strong>' + fmt(mi - me) + "</strong></td></tr>";
+  }
+  document.getElementById("reports-months-tbody").innerHTML = rows;
+  document.getElementById("data-count").textContent = state.tx.length + " lançamento(s) guardados neste telemóvel · " + state.tx.filter(function (t) { return t.example; }).length + " de exemplo.";
+}
+
+/* ================= Modal de lançamento ================= */
+function openTransactionModal(id) {
+  var modal = document.getElementById("tx-modal");
+  var form = document.getElementById("tx-form");
+  form.reset();
+  state.editingId = id || null;
+  fillCategories("f-category", "expense");
+  document.getElementById("f-date").value = state.month + "-01";
+  document.getElementById("tx-delete-btn").classList.toggle("hidden", !id);
+  if (id) {
+    var t = state.tx.find(function (x) { return x.id === id; });
+    if (!t) return;
+    document.getElementById("tx-modal-title").textContent = "Editar Lançamento";
+    document.getElementById("f-desc").value = t.desc;
+    document.getElementById("f-amount").value = t.amount;
+    document.getElementById("f-date").value = t.date;
+    document.getElementById("f-type").value = t.type;
+    fillCategories("f-category", t.type);
+    document.getElementById("f-category").value = t.category;
+    document.getElementById("f-status").value = t.status;
+  } else {
+    document.getElementById("tx-modal-title").textContent = "Novo Lançamento";
+  }
+  modal.classList.remove("hidden");
+  document.getElementById("f-desc").focus();
+}
+function closeTransactionModal() { document.getElementById("tx-modal").classList.add("hidden"); }
+function saveTransaction(e) {
+  e.preventDefault();
+  var desc = document.getElementById("f-desc").value.trim();
+  var amount = parseFloat(document.getElementById("f-amount").value);
+  var date = document.getElementById("f-date").value;
+  var type = document.getElementById("f-type").value;
+  var category = document.getElementById("f-category").value;
+  var status = document.getElementById("f-status").value;
+  if (!desc || isNaN(amount) || amount <= 0 || !date) { toast("Preencha descrição, valor e data.", "err"); return; }
+  if (state.editingId) {
+    var t = state.tx.find(function (x) { return x.id === state.editingId; });
+    if (t) { t.desc = desc; t.amount = amount; t.date = date; t.type = type; t.category = category; t.status = status; }
+    toast("Lançamento atualizado.", "ok");
+  } else {
+    state.tx.push({ id: uid(), desc: desc, amount: amount, type: type, category: category, date: date, status: status, example: false });
+    toast("Lançamento adicionado.", "ok");
+  }
+  saveTx();
+  closeTransactionModal();
+  renderAll();
+}
+function deleteTransaction(id) {
+  var target = id || state.editingId;
+  if (!target) return;
+  var t = state.tx.find(function (x) { return x.id === target; });
+  if (!t) return;
+  if (!confirm("Apagar o lançamento “" + t.desc + "”?")) return;
+  state.tx = state.tx.filter(function (x) { return x.id !== target; });
+  saveTx();
+  closeTransactionModal();
+  renderAll();
+  toast("Lançamento apagado.", "ok");
+}
+
+/* ================= PWA ================= */
+function openPwaModal() { document.getElementById("pwa-modal").classList.remove("hidden"); }
+function closePwaModal() { document.getElementById("pwa-modal").classList.add("hidden"); }
+function triggerNativePwaInstall() {
+  if (state.deferredPrompt) {
+    state.deferredPrompt.prompt();
+    state.deferredPrompt.userChoice.then(function (c) {
+      toast(c.outcome === "accepted" ? "App a instalar…" : "Instalação cancelada.", c.outcome === "accepted" ? "ok" : "");
+      state.deferredPrompt = null;
+    });
+  } else {
+    closePwaModal();
+    dismissInstallBanner();
+    toast("Já estás a usar a app instalada (APK). No navegador, use o menu ⋮ → “Instalar app”.");
+  }
+}
+function dismissInstallBanner() { document.getElementById("pwa-install-banner").classList.add("hidden"); }
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  state.deferredPrompt = e;
+  document.getElementById("pwa-install-banner").classList.remove("hidden");
+});
+
+/* ================= Exportar / dados ================= */
+function download(filename, text, mime) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportData(kind) {
+  if (kind === "csv") {
+    var rows = [["descricao", "valor_eur", "tipo", "categoria", "data", "status"]];
+    state.tx.forEach(function (t) { rows.push([t.desc, t.amount, t.type, t.category, t.date, t.status]); });
+    download("financaspro.csv", rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n"), "text/csv");
+  } else {
+    download("financaspro.json", JSON.stringify(state.tx, null, 2), "application/json");
+  }
+  toast("Dados exportados.", "ok");
+}
+function removeExamples() {
+  var n = state.tx.filter(function (t) { return t.example; }).length;
+  if (!n) { toast("Já não há lançamentos de exemplo."); return; }
+  if (!confirm("Remover os " + n + " lançamentos de exemplo?")) return;
+  state.tx = state.tx.filter(function (t) { return !t.example; });
+  saveTx(); renderAll();
+  toast("Exemplos removidos.", "ok");
+}
+function resetAll() {
+  if (!confirm("Apagar TODOS os lançamentos? Esta ação não pode ser desfeita.")) return;
+  state.tx = [];
+  saveTx(); renderAll();
+  toast("Todos os dados foram apagados.", "err");
+}
+
+/* ================= Rede / arranque ================= */
+function updateNetwork() {
+  var b = document.getElementById("network-status-badge");
+  var online = navigator.onLine;
+  b.classList.toggle("off", !online);
+  b.innerHTML = '<span class="dot"></span> ' + (online ? "Online" : "Offline");
+}
+window.addEventListener("online", updateNetwork);
+window.addEventListener("offline", updateNetwork);
+window.addEventListener("resize", function () { if (state.tab === "dashboard") renderDashboard(); });
+
+function renderAll() {
+  renderDashboard();
+  renderTransactionsTable();
+  renderForecast();
+  renderReports();
+}
+
+loadTx();
+document.getElementById("global-month-picker").value = state.month;
+document.getElementById("currency-selector").value = state.currency;
+updateNetwork();
+renderAll();
+</script>
+</body>
+</html>
