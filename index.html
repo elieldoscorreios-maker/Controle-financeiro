@@ -389,6 +389,20 @@ label + input, label + select { width: 100%; }
   </div>
 </div>
 
+<!-- ============ MODAL: CONFIRMAR AÇÃO ============ -->
+<div id="confirm-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeConfirm(false)">
+  <div class="modal">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p class="sub" id="confirm-message"></p>
+    <div class="modal-actions">
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button type="button" onclick="closeConfirm(false)" class="btn btn-ghost">Cancelar</button>
+        <button type="button" onclick="closeConfirm(true)" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL: INSTALAR APP (PWA) ============ -->
 <div id="pwa-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closePwaModal()">
   <div class="modal">
@@ -831,17 +845,35 @@ function saveTransaction(e) {
   closeTransactionModal();
   renderAll();
 }
+/* ================= Confirmar (modal próprio) ================= */
+/* Não usa window.confirm(): num WebView Android sem WebChromeClient o
+   confirm() nativo devolve sempre false e os botões não faziam nada. */
+var confirmCallback = null;
+function askConfirm(title, message, onYes) {
+  document.getElementById("confirm-title").textContent = title;
+  document.getElementById("confirm-message").textContent = message;
+  confirmCallback = onYes;
+  document.getElementById("confirm-modal").classList.remove("hidden");
+}
+function closeConfirm(ok) {
+  document.getElementById("confirm-modal").classList.add("hidden");
+  var cb = confirmCallback;
+  confirmCallback = null;
+  if (ok && cb) cb();
+}
+
 function deleteTransaction(id) {
   var target = id || state.editingId;
   if (!target) return;
   var t = state.tx.find(function (x) { return x.id === target; });
   if (!t) return;
-  if (!confirm("Apagar o lançamento “" + t.desc + "”?")) return;
-  state.tx = state.tx.filter(function (x) { return x.id !== target; });
-  saveTx();
-  closeTransactionModal();
-  renderAll();
-  toast("Lançamento apagado.", "ok");
+  askConfirm("Apagar lançamento?", "Apagar o lançamento “" + t.desc + "”?", function () {
+    state.tx = state.tx.filter(function (x) { return x.id !== target; });
+    saveTx();
+    closeTransactionModal();
+    renderAll();
+    toast("Lançamento apagado.", "ok");
+  });
 }
 
 /* ================= PWA ================= */
@@ -869,6 +901,22 @@ window.addEventListener("beforeinstallprompt", function (e) {
 
 /* ================= Exportar / dados ================= */
 function download(filename, text, mime) {
+  /* No APK, um <a download> com URL blob não chega ao DownloadManager
+     (não consegue ler URLs blob:). A app nativa expõe AndroidFileSaver
+     para gravar o ficheiro na pasta Transferências. No navegador usa-se
+     o caminho normal com <a download>. */
+  if (window.AndroidFileSaver && window.AndroidFileSaver.saveFile) {
+    try {
+      var bytes = new TextEncoder().encode(text);
+      var bin = "";
+      var CHUNK = 8192;
+      for (var i = 0; i < bytes.length; i += CHUNK) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+      }
+      window.AndroidFileSaver.saveFile(filename, btoa(bin), mime);
+      return;
+    } catch (e) { /* cai para o caminho normal do navegador */ }
+  }
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: mime }));
   a.download = filename;
@@ -889,16 +937,18 @@ function exportData(kind) {
 function removeExamples() {
   var n = state.tx.filter(function (t) { return t.example; }).length;
   if (!n) { toast("Já não há lançamentos de exemplo."); return; }
-  if (!confirm("Remover os " + n + " lançamentos de exemplo?")) return;
-  state.tx = state.tx.filter(function (t) { return !t.example; });
-  saveTx(); renderAll();
-  toast("Exemplos removidos.", "ok");
+  askConfirm("Remover exemplos?", "Remover os " + n + " lançamentos de exemplo?", function () {
+    state.tx = state.tx.filter(function (t) { return !t.example; });
+    saveTx(); renderAll();
+    toast("Exemplos removidos.", "ok");
+  });
 }
 function resetAll() {
-  if (!confirm("Apagar TODOS os lançamentos? Esta ação não pode ser desfeita.")) return;
-  state.tx = [];
-  saveTx(); renderAll();
-  toast("Todos os dados foram apagados.", "err");
+  askConfirm("Apagar todos os dados?", "Apagar TODOS os lançamentos? Esta ação não pode ser desfeita.", function () {
+    state.tx = [];
+    saveTx(); renderAll();
+    toast("Todos os dados foram apagados.", "err");
+  });
 }
 
 /* ================= Rede / arranque ================= */
