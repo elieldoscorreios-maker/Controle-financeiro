@@ -157,7 +157,7 @@ label + input, label + select { width: 100%; }
           <h1>FinançasPro</h1>
           <span id="network-status-badge" class="badge"><span class="dot"></span> Online</span>
         </div>
-        <p>Gestão &amp; Previsão Pessoal</p>
+        <p>Gestão &amp; Previsão Pessoal · v1.1.0</p>
       </div>
     </div>
     <div class="controls">
@@ -192,6 +192,7 @@ label + input, label + select { width: 100%; }
     <nav aria-label="Tabs">
       <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active">◧ Visão Geral</button>
       <button onclick="switchTab('transactions')" id="tab-btn-transactions" class="tab-btn">☰ Lançamentos</button>
+      <button onclick="switchTab('accounts')" id="tab-btn-accounts" class="tab-btn">▣ Contas &amp; Cartões</button>
       <button onclick="switchTab('forecast')" id="tab-btn-forecast" class="tab-btn">✦ Previsão Futura</button>
       <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn">▤ Relatórios &amp; Dados</button>
     </nav>
@@ -201,6 +202,7 @@ label + input, label + select { width: 100%; }
 <nav class="mob-nav no-print">
   <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="mob-tab-btn active">◧<span>Início</span></button>
   <button onclick="switchTab('transactions')" id="mob-tab-transactions" class="mob-tab-btn">☰<span>Extrato</span></button>
+  <button onclick="switchTab('accounts')" id="mob-tab-accounts" class="mob-tab-btn">▣<span>Contas</span></button>
   <button onclick="switchTab('forecast')" id="mob-tab-forecast" class="mob-tab-btn">✦<span>Previsão</span></button>
   <button onclick="switchTab('reports')" id="mob-tab-reports" class="mob-tab-btn">▤<span>Relatórios</span></button>
 </nav>
@@ -302,6 +304,47 @@ label + input, label + select { width: 100%; }
     </div>
   </section>
 
+
+  <!-- ============ ABA: CONTAS, RECORRENTES, PARCELADAS, CATEGORIAS ============ -->
+  <section id="view-accounts" class="view hidden">
+    <div class="card">
+      <div class="row-between">
+        <div><h2>Carteira, Banco e Cartão de Crédito</h2><p class="sub">Saldo de cada conta com base nos lançamentos pagos. No cartão, o valor é a fatura atual (o que deve).</p></div>
+        <button onclick="openAccountModal()" class="btn btn-blue">＋ Nova Conta</button>
+      </div>
+      <div id="accounts-list" class="grid-kpi" style="margin-top:16px;"></div>
+      <p class="sub" style="margin-top:12px;">Para o saldo bater certo, defina o <strong>saldo inicial</strong> de cada conta (toque em ✎) e escolha a conta em cada lançamento. Despesa paga no cartão aumenta a fatura; um lançamento de entrada no cartão (ex.: pagamento da fatura) diminui a fatura.</p>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div><h2>Contas Recorrentes</h2><p class="sub">Repetem-se sozinhas: mensal ou trimestral. Os lançamentos são criados automaticamente até 3 meses à frente.</p></div>
+        <button onclick="openRecurringModal()" class="btn btn-blue">＋ Nova Recorrente</button>
+      </div>
+      <div id="recurring-list" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div><h2>Contas Parceladas</h2><p class="sub">Compras divididas em parcelas mensais, com acompanhamento das pagas e das que faltam.</p></div>
+        <button onclick="openInstallmentModal()" class="btn btn-blue">＋ Nova Parcelada</button>
+      </div>
+      <div id="installments-list" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Categorias</h2>
+      <p class="sub">Crie as suas categorias de receitas e despesas. As categorias criadas por si podem ser apagadas (os lançamentos antigos mantêm o nome).</p>
+      <form onsubmit="addCategory(event)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <input id="new-cat-name" class="input" placeholder="Nome da categoria (ex.: Igreja, Carro)" style="flex:1;min-width:180px;" required>
+        <select id="new-cat-type"><option value="expense">Despesa</option><option value="income">Receita</option></select>
+        <button type="submit" class="btn btn-green">＋ Criar Categoria</button>
+      </form>
+      <h3 style="margin-top:20px;">Despesas</h3><div id="cat-expense-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+      <h3 style="margin-top:16px;">Receitas</h3><div id="cat-income-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+    </div>
+  </section>
+
   <!-- ============ ABA 3: PREVISÃO FUTURA ============ -->
   <section id="view-forecast" class="view hidden">
     <div class="card">
@@ -376,12 +419,91 @@ label + input, label + select { width: 100%; }
         <div><label for="f-date">Data</label><input id="f-date" class="input" type="date" required style="width:100%;"></div>
         <div><label for="f-type">Tipo</label><select id="f-type" onchange="fillCategories('f-category', this.value)" style="width:100%;"><option value="expense">Saída (−)</option><option value="income">Entrada (+)</option></select></div>
         <div><label for="f-category">Categoria</label><select id="f-category" style="width:100%;"></select></div>
-        <div class="full"><label for="f-status">Status</label><select id="f-status" style="width:100%;"><option value="paid">Pago / Recebido</option><option value="pending">Pendente</option><option value="forecast">Previsto</option></select></div>
+        <div><label for="f-status">Status</label><select id="f-status" style="width:100%;"><option value="paid">Pago / Recebido</option><option value="pending">Pendente</option><option value="forecast">Previsto</option></select></div>
+        <div><label for="f-account">Conta</label><select id="f-account" style="width:100%;"></select></div>
       </div>
       <div class="modal-actions">
         <button type="button" id="tx-delete-btn" onclick="deleteTransaction()" class="btn btn-danger hidden">Apagar</button>
         <div style="display:flex;gap:8px;margin-left:auto;">
           <button type="button" onclick="closeTransactionModal()" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-blue">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ============ MODAL: CONTA ============ -->
+<div id="account-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeAccountModal()">
+  <div class="modal">
+    <h2 id="account-modal-title">Nova Conta</h2>
+    <p class="sub">Carteira (dinheiro), banco ou cartão de crédito</p>
+    <form onsubmit="saveAccount(event)">
+      <div class="form-grid">
+        <div class="full"><label for="a-name">Nome</label><input id="a-name" class="input" required placeholder="Ex.: Carteira, Banco, Cartão Visa" style="width:100%;"></div>
+        <div><label for="a-type">Tipo</label><select id="a-type" style="width:100%;"><option value="wallet">Carteira (dinheiro)</option><option value="bank">Banco</option><option value="card">Cartão de crédito</option></select></div>
+        <div><label for="a-initial">Saldo inicial</label><input id="a-initial" class="input" type="number" step="0.01" value="0" style="width:100%;"></div>
+        <div class="full"><label for="a-limit">Limite do cartão (opcional, só cartão de crédito)</label><input id="a-limit" class="input" type="number" min="0" step="0.01" placeholder="Ex.: 1000" style="width:100%;"></div>
+      </div>
+      <p class="sub" style="margin-top:10px;">Saldo inicial: quanto já tinha nesta conta antes dos lançamentos registados. No cartão, é a fatura que já devia.</p>
+      <div class="modal-actions">
+        <button type="button" id="account-delete-btn" onclick="deleteAccount()" class="btn btn-danger hidden">Apagar conta</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" onclick="closeAccountModal()" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-blue">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: RECORRENTE ============ -->
+<div id="recurring-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeRecurringModal()">
+  <div class="modal">
+    <h2>Nova Conta Recorrente</h2>
+    <p class="sub">Ex.: renda, internet, salário, seguro trimestral</p>
+    <form onsubmit="saveRecurring(event)">
+      <div class="form-grid">
+        <div class="full"><label for="r-desc">Descrição</label><input id="r-desc" class="input" required placeholder="Ex.: Internet NOS" style="width:100%;"></div>
+        <div><label for="r-amount">Valor</label><input id="r-amount" class="input" type="number" min="0" step="0.01" required placeholder="0,00" style="width:100%;"></div>
+        <div><label for="r-date">Primeira data</label><input id="r-date" class="input" type="date" required style="width:100%;"></div>
+        <div><label for="r-type">Tipo</label><select id="r-type" onchange="fillCategories('r-category', this.value)" style="width:100%;"><option value="expense">Saída (−)</option><option value="income">Entrada (+)</option></select></div>
+        <div><label for="r-category">Categoria</label><select id="r-category" style="width:100%;"></select></div>
+        <div><label for="r-freq">Repete</label><select id="r-freq" style="width:100%;"><option value="monthly">Todos os meses</option><option value="quarterly">De 3 em 3 meses (trimestral)</option></select></div>
+        <div><label for="r-account">Conta</label><select id="r-account" style="width:100%;"></select></div>
+      </div>
+      <p class="sub" style="margin-top:10px;">Os lançamentos são criados automaticamente (pendentes/previstos) até 3 meses à frente. Depois é só marcar cada um como pago quando acontecer.</p>
+      <div class="modal-actions">
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" onclick="closeRecurringModal()" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-blue">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: PARCELADA ============ -->
+<div id="installment-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeInstallmentModal()">
+  <div class="modal">
+    <h2>Nova Conta Parcelada</h2>
+    <p class="sub">Ex.: telemóvel em 12x, eletrodoméstico em 6x</p>
+    <form onsubmit="saveInstallment(event)">
+      <div class="form-grid">
+        <div class="full"><label for="i-desc">Descrição</label><input id="i-desc" class="input" required placeholder="Ex.: Telemóvel" style="width:100%;"></div>
+        <div><label for="i-total">Valor total</label><input id="i-total" class="input" type="number" min="0" step="0.01" required placeholder="0,00" style="width:100%;"></div>
+        <div><label for="i-count">N.º de parcelas</label><input id="i-count" class="input" type="number" min="2" max="60" step="1" required placeholder="12" style="width:100%;"></div>
+        <div><label for="i-date">Data da 1.ª parcela</label><input id="i-date" class="input" type="date" required style="width:100%;"></div>
+        <div><label for="i-type">Tipo</label><select id="i-type" onchange="fillCategories('i-category', this.value)" style="width:100%;"><option value="expense">Saída (−)</option><option value="income">Entrada (+)</option></select></div>
+        <div><label for="i-category">Categoria</label><select id="i-category" style="width:100%;"></select></div>
+        <div><label for="i-account">Conta</label><select id="i-account" style="width:100%;"></select></div>
+        <div class="full"><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#0f172a;"><input id="i-first-paid" type="checkbox" style="width:18px;height:18px;"> A 1.ª parcela já está paga</label></div>
+      </div>
+      <p class="sub" style="margin-top:10px;">O valor é dividido em parcelas mensais iguais (a última acerta os cêntimos). Cada parcela aparece nos Lançamentos como “Descrição (1/12)”, etc.</p>
+      <div class="modal-actions">
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" onclick="closeInstallmentModal()" class="btn btn-ghost">Cancelar</button>
           <button type="submit" class="btn btn-blue">Guardar</button>
         </div>
       </div>
@@ -423,6 +545,9 @@ label + input, label + select { width: 100%; }
 "use strict";
 /* ================= Estado e dados ================= */
 var LS_KEY = "financaspro_tx_v1";
+var LS_ACCOUNTS = "financaspro_accounts_v1";
+var LS_CATEGORIES = "financaspro_categories_v1";
+var LS_RECURRING = "financaspro_recurring_v1";
 var LS_CUR = "financaspro_currency_v1";
 var LS_MONTH = "financaspro_month_v1";
 var CATEGORIES = {
@@ -436,6 +561,10 @@ var LOCALES = { EUR: "pt-PT", BRL: "pt-BR", USD: "en-US" };
 
 var state = {
   tx: [],
+  accounts: [],
+  customCategories: { income: [], expense: [] },
+  recurring: [],
+  editingAccountId: null,
   currency: localStorage.getItem(LS_CUR) || "EUR",
   month: localStorage.getItem(LS_MONTH) || currentMonthKey(),
   tab: "dashboard",
@@ -478,15 +607,117 @@ function seedTransactions() {
     { id: uid(), desc: "Salário", amount: 2500, type: "income", category: "Salário", date: d(prev, 5), status: "paid", example: true }
   ];
 }
+function defaultAccounts() {
+  return [
+    { id: "acc-wallet", name: "Carteira", type: "wallet", initial: 0, limit: null },
+    { id: "acc-bank", name: "Banco", type: "bank", initial: 0, limit: null },
+    { id: "acc-card", name: "Cartão de crédito", type: "card", initial: 0, limit: null }
+  ];
+}
 function loadTx() {
+  var hadTx = false;
   try {
     var raw = localStorage.getItem(LS_KEY);
-    if (raw) { state.tx = JSON.parse(raw); return; }
+    if (raw) { state.tx = JSON.parse(raw); hadTx = true; }
   } catch (e) { state.tx = []; }
-  state.tx = seedTransactions();
-  saveTx();
+  if (!hadTx) state.tx = seedTransactions();
+  try {
+    var ra = localStorage.getItem(LS_ACCOUNTS);
+    state.accounts = ra ? JSON.parse(ra) : defaultAccounts();
+    if (!state.accounts.length) state.accounts = defaultAccounts();
+  } catch (e) { state.accounts = defaultAccounts(); }
+  try {
+    var rc = localStorage.getItem(LS_CATEGORIES);
+    if (rc) state.customCategories = JSON.parse(rc);
+  } catch (e) {}
+  if (!state.customCategories.income) state.customCategories.income = [];
+  if (!state.customCategories.expense) state.customCategories.expense = [];
+  try {
+    var rr = localStorage.getItem(LS_RECURRING);
+    if (rr) state.recurring = JSON.parse(rr);
+  } catch (e) { state.recurring = []; }
+  /* Migração segura (v1.0.x -> v1.1.0): lançamentos antigos sem conta
+     passam para a conta Banco, sem apagar nem alterar valores. */
+  var fallback = state.accounts.filter(function (a) { return a.type === "bank"; })[0] || state.accounts[0];
+  state.tx.forEach(function (t) {
+    if (!t.accountId || !state.accounts.some(function (a) { return a.id === t.accountId; })) t.accountId = fallback.id;
+  });
+  generateRecurring();
+  saveAll();
 }
 function saveTx() { try { localStorage.setItem(LS_KEY, JSON.stringify(state.tx)); } catch (e) {} }
+function saveAll() {
+  saveTx();
+  try {
+    localStorage.setItem(LS_ACCOUNTS, JSON.stringify(state.accounts));
+    localStorage.setItem(LS_CATEGORIES, JSON.stringify(state.customCategories));
+    localStorage.setItem(LS_RECURRING, JSON.stringify(state.recurring));
+  } catch (e) {}
+}
+function allCategories(type) {
+  var list = CATEGORIES[type].slice();
+  (state.customCategories[type] || []).forEach(function (c) { if (list.indexOf(c) === -1) list.push(c); });
+  return list;
+}
+function accountById(id) { return state.accounts.find(function (a) { return a.id === id; }) || null; }
+function accountName(id) { var a = accountById(id); return a ? a.name : "—"; }
+function accountTypeLabel(type) { return type === "wallet" ? "Carteira" : type === "card" ? "Cartão de crédito" : "Banco"; }
+/* Saldo da conta só com lançamentos pagos. No cartão, devolve a fatura
+   atual (quanto deve): despesa no cartão aumenta, entrada diminui. */
+function accountBalance(acc) {
+  var bal = Number(acc.initial) || 0;
+  state.tx.forEach(function (t) {
+    if (t.accountId !== acc.id || t.status !== "paid") return;
+    if (acc.type === "card") bal += (t.type === "expense" ? t.amount : -t.amount);
+    else bal += (t.type === "income" ? t.amount : -t.amount);
+  });
+  return bal;
+}
+function fillAccounts(selectId, selectedId) {
+  var sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = state.accounts.map(function (a) {
+    return '<option value="' + esc(a.id) + '">' + esc(a.name) + " (" + accountTypeLabel(a.type) + ")</option>";
+  }).join("");
+  if (selectedId) sel.value = selectedId;
+}
+function addMonthsISO(iso, months) {
+  var p = iso.split("-");
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1 + months, d = parseInt(p[2], 10);
+  var target = new Date(y, m, 1);
+  var lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  var day = Math.min(d, lastDay);
+  return target.getFullYear() + "-" + String(target.getMonth() + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+}
+function todayISO() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+/* Gera os lançamentos das recorrentes até 3 meses à frente, sem duplicar
+   (cada ocorrência é identificada por recurringId + data). */
+function generateRecurring() {
+  var horizon = addMonthsISO(todayISO(), 3);
+  var today = todayISO();
+  var created = 0;
+  state.recurring.forEach(function (r) {
+    if (!r.active) return;
+    var step = r.freq === "quarterly" ? 3 : 1;
+    for (var i = 0; i < 120; i++) {
+      var date = addMonthsISO(r.startDate, step * i);
+      if (date > horizon) break;
+      var exists = state.tx.some(function (t) { return t.recurringId === r.id && t.occurrenceDate === date; });
+      if (!exists) {
+        state.tx.push({
+          id: uid(), desc: r.desc, amount: r.amount, type: r.type, category: r.category,
+          date: date, status: date <= today ? "pending" : "forecast", example: false,
+          accountId: r.accountId, recurringId: r.id, occurrenceDate: date
+        });
+        created++;
+      }
+    }
+  });
+  return created;
+}
 
 /* ================= Formatação / moeda ================= */
 function fmt(value) {
@@ -517,7 +748,7 @@ function toast(msg, kind) {
 /* ================= Navegação ================= */
 function switchTab(name) {
   state.tab = name;
-  ["dashboard", "transactions", "forecast", "reports"].forEach(function (t) {
+  ["dashboard", "transactions", "accounts", "forecast", "reports"].forEach(function (t) {
     document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
     var b = document.getElementById("tab-btn-" + t);
     if (b) b.classList.toggle("active", t === name);
@@ -525,6 +756,7 @@ function switchTab(name) {
     if (m) m.classList.toggle("active", t === name);
   });
   if (name === "transactions") renderTransactionsTable();
+  if (name === "accounts") renderAccounts();
   if (name === "forecast") renderForecast();
   if (name === "reports") renderReports();
   if (name === "dashboard") renderDashboard();
@@ -556,8 +788,10 @@ function sumTx(list, type) {
     .reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
 }
 function balancePaid() {
-  return state.tx.filter(function (t) { return t.status === "paid"; })
-    .reduce(function (a, t) { return a + (t.type === "income" ? t.amount : -t.amount); }, 0);
+  /* Carteira + banco − fatura do cartão (só lançamentos pagos). */
+  return state.accounts.reduce(function (a, acc) {
+    return a + (acc.type === "card" ? -accountBalance(acc) : accountBalance(acc));
+  }, 0);
 }
 function forecastBalance() {
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -592,7 +826,7 @@ function renderDashboard() {
   var pl = document.getElementById("dashboard-pending-list");
   pl.innerHTML = pend.length ? pend.map(function (t) {
     return '<div class="tx-item"><div class="tx-ico ' + (t.type === "income" ? "inc" : "exp") + '">' + (t.type === "income" ? "↑" : "↓") + '</div>' +
-      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + fmtDate(t.date) + '</div></div>' +
+      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + esc(accountName(t.accountId)) + " · " + fmtDate(t.date) + '</div></div>' +
       '<span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span>' +
       '<span class="tx-amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></div>";
   }).join("") : '<div class="empty">Nenhum lançamento pendente ou previsto neste mês.</div>';
@@ -701,7 +935,7 @@ function drawDoughnut(byCat, total) {
 /* ================= Lançamentos ================= */
 function fillCategories(selectId, type) {
   var sel = document.getElementById(selectId);
-  sel.innerHTML = CATEGORIES[type].map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+  sel.innerHTML = allCategories(type).map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
 }
 function renderTransactionsTable() {
   var q = (document.getElementById("filter-search").value || "").toLowerCase();
@@ -709,11 +943,10 @@ function renderTransactionsTable() {
   var fc = document.getElementById("filter-category").value;
   var fs = document.getElementById("filter-status").value;
   var catSel = document.getElementById("filter-category");
-  if (catSel.options.length <= 1) {
-    var all = CATEGORIES.income.concat(CATEGORIES.expense).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    catSel.innerHTML = '<option value="all">Todas as Categorias</option>' + all.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
-    catSel.value = fc;
-  }
+  var all = allCategories("income").concat(allCategories("expense")).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  catSel.innerHTML = '<option value="all">Todas as Categorias</option>' + all.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+  catSel.value = all.indexOf(fc) !== -1 ? fc : "all";
+  fc = catSel.value;
   var list = monthTx(state.month).filter(function (t) {
     if (q && t.desc.toLowerCase().indexOf(q) === -1 && t.category.toLowerCase().indexOf(q) === -1) return false;
     if (ft !== "all" && t.type !== ft) return false;
@@ -724,7 +957,7 @@ function renderTransactionsTable() {
   var tb = document.getElementById("transactions-tbody");
   tb.innerHTML = list.map(function (t) {
     return "<tr><td><strong>" + esc(t.desc) + "</strong>" + (t.example ? ' <span class="tag example">exemplo</span>' : "") +
-      "</td><td>" + esc(t.category) + "</td><td>" + fmtDate(t.date) + '</td><td><span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span></td>' +
+      "</td><td>" + esc(t.category) + '<div class="tx-meta">' + esc(accountName(t.accountId)) + "</div></td><td>" + fmtDate(t.date) + '</td><td><span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span></td>' +
       '<td style="text-align:right;"><span class="amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></td>" +
       '<td style="text-align:right;white-space:nowrap;"><button class="icon-btn" onclick="openTransactionModal(\'' + t.id + '\')" title="Editar">✎</button>' +
       '<button class="icon-btn" onclick="deleteTransaction(\'' + t.id + '\')" title="Apagar">🗑</button></td></tr>';
@@ -766,7 +999,7 @@ function renderForecast() {
   var fl = document.getElementById("forecast-list");
   fl.innerHTML = fut.length ? fut.map(function (t) {
     return '<div class="tx-item" onclick="openTransactionModal(\'' + t.id + '\')" style="cursor:pointer;"><div class="tx-ico ' + (t.type === "income" ? "inc" : "exp") + '">' + (t.type === "income" ? "↑" : "↓") + '</div>' +
-      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + fmtDate(t.date) + '</div></div>' +
+      '<div class="tx-main"><div class="tx-desc">' + esc(t.desc) + '</div><div class="tx-meta">' + esc(t.category) + " · " + esc(accountName(t.accountId)) + " · " + fmtDate(t.date) + '</div></div>' +
       '<span class="tag ' + t.status + '">' + statusLabel(t.status) + '</span>' +
       '<span class="tx-amt ' + (t.type === "income" ? "pos" : "neg") + '">' + fmtSigned(t.amount, t.type) + "</span></div>";
   }).join("") : '<div class="empty">Nenhum lançamento futuro nos próximos 90 dias.</div>';
@@ -804,6 +1037,7 @@ function openTransactionModal(id) {
   form.reset();
   state.editingId = id || null;
   fillCategories("f-category", "expense");
+  fillAccounts("f-account");
   document.getElementById("f-date").value = state.month + "-01";
   document.getElementById("tx-delete-btn").classList.toggle("hidden", !id);
   if (id) {
@@ -817,6 +1051,7 @@ function openTransactionModal(id) {
     fillCategories("f-category", t.type);
     document.getElementById("f-category").value = t.category;
     document.getElementById("f-status").value = t.status;
+    fillAccounts("f-account", t.accountId);
   } else {
     document.getElementById("tx-modal-title").textContent = "Novo Lançamento";
   }
@@ -832,13 +1067,14 @@ function saveTransaction(e) {
   var type = document.getElementById("f-type").value;
   var category = document.getElementById("f-category").value;
   var status = document.getElementById("f-status").value;
+  var accountId = document.getElementById("f-account").value;
   if (!desc || isNaN(amount) || amount <= 0 || !date) { toast("Preencha descrição, valor e data.", "err"); return; }
   if (state.editingId) {
     var t = state.tx.find(function (x) { return x.id === state.editingId; });
-    if (t) { t.desc = desc; t.amount = amount; t.date = date; t.type = type; t.category = category; t.status = status; }
+    if (t) { t.desc = desc; t.amount = amount; t.date = date; t.type = type; t.category = category; t.status = status; t.accountId = accountId; }
     toast("Lançamento atualizado.", "ok");
   } else {
-    state.tx.push({ id: uid(), desc: desc, amount: amount, type: type, category: category, date: date, status: status, example: false });
+    state.tx.push({ id: uid(), desc: desc, amount: amount, type: type, category: category, date: date, status: status, example: false, accountId: accountId });
     toast("Lançamento adicionado.", "ok");
   }
   saveTx();
@@ -873,6 +1109,232 @@ function deleteTransaction(id) {
     closeTransactionModal();
     renderAll();
     toast("Lançamento apagado.", "ok");
+  });
+}
+
+
+/* ================= Contas / recorrentes / parceladas / categorias ================= */
+function renderAccounts() {
+  var box = document.getElementById("accounts-list");
+  if (!box) return;
+  box.innerHTML = state.accounts.map(function (acc) {
+    var bal = accountBalance(acc);
+    var icon = acc.type === "wallet" ? "👛" : acc.type === "card" ? "💳" : "🏦";
+    var label = acc.type === "card" ? "Fatura atual (a dever)" : "Saldo";
+    var extra = "";
+    if (acc.type === "card" && acc.limit) {
+      extra = '<p class="kpi-sub">Limite ' + fmt(acc.limit) + " · Disponível " + fmt(Math.max(0, acc.limit - bal)) + "</p>";
+    }
+    var cls = acc.type === "card" ? (bal > 0 ? "neg" : "pos") : (bal >= 0 ? "pos" : "neg");
+    return '<div class="card" style="box-shadow:none;">' +
+      '<div class="row-between"><span class="kpi-label">' + icon + " " + esc(acc.name) + '</span>' +
+      '<button class="icon-btn" onclick="openAccountModal(\'' + acc.id + '\')" title="Editar conta">✎</button></div>' +
+      '<div class="kpi-value ' + cls + '" style="font-size:22px;">' + fmt(bal) + "</div>" +
+      '<p class="kpi-sub">' + label + " · " + accountTypeLabel(acc.type) + "</p>" + extra + "</div>";
+  }).join("");
+
+  var rl = document.getElementById("recurring-list");
+  rl.innerHTML = state.recurring.length ? state.recurring.map(function (r) {
+    var step = r.freq === "quarterly" ? 3 : 1, next = null, today = todayISO();
+    for (var i = 0; i < 240 && !next; i++) {
+      var d = addMonthsISO(r.startDate, step * i);
+      if (d >= today) next = d;
+    }
+    return '<div class="tx-item"><div class="tx-ico ' + (r.type === "income" ? "inc" : "exp") + '">↻</div>' +
+      '<div class="tx-main"><div class="tx-desc">' + esc(r.desc) + (r.active ? "" : ' <span class="tag example">pausada</span>') + '</div>' +
+      '<div class="tx-meta">' + (r.freq === "quarterly" ? "Trimestral" : "Mensal") + " · " + esc(r.category) + " · " + esc(accountName(r.accountId)) +
+      (next ? " · próxima: " + fmtDate(next) : "") + "</div></div>" +
+      '<span class="tx-amt ' + (r.type === "income" ? "pos" : "neg") + '">' + fmtSigned(r.amount, r.type) + "</span>" +
+      '<button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="toggleRecurring(\'' + r.id + '\')">' + (r.active ? "Pausar" : "Ativar") + "</button>" +
+      '<button class="icon-btn" onclick="deleteRecurring(\'' + r.id + '\')" title="Apagar recorrente">🗑</button></div>';
+  }).join("") : '<div class="empty">Nenhuma conta recorrente. Toque em “Nova Recorrente” (ex.: renda, internet, salário).</div>';
+
+  var groups = {};
+  state.tx.forEach(function (t) {
+    if (!t.installmentId) return;
+    groups[t.installmentId] = groups[t.installmentId] || [];
+    groups[t.installmentId].push(t);
+  });
+  var gids = Object.keys(groups);
+  var il = document.getElementById("installments-list");
+  il.innerHTML = gids.length ? gids.map(function (gid) {
+    var list = groups[gid].slice().sort(function (a, b) { return a.installmentIndex - b.installmentIndex; });
+    var total = list.reduce(function (a, t) { return a + t.amount; }, 0);
+    var paid = list.filter(function (t) { return t.status === "paid"; });
+    var paidSum = paid.reduce(function (a, t) { return a + t.amount; }, 0);
+    var nextTx = list.filter(function (t) { return t.status !== "paid"; })[0];
+    var pct = total ? Math.round(paidSum / total * 100) : 0;
+    var first = list[0];
+    return '<div style="padding:12px 0;border-bottom:1px solid #f1f5f9;">' +
+      '<div class="row-between"><strong>' + esc(first.baseDesc || first.desc) + "</strong>" +
+      '<span class="tx-amt ' + (first.type === "income" ? "pos" : "neg") + '">' + fmt(total) + "</span></div>" +
+      '<div class="tx-meta">' + paid.length + " de " + list.length + " parcelas pagas · faltam " + fmt(total - paidSum) +
+      (nextTx ? " · próxima: " + fmtDate(nextTx.date) + " (" + fmt(nextTx.amount) + ")" : " · concluída ✓") +
+      " · " + esc(accountName(first.accountId)) + "</div>" +
+      '<div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '<div style="text-align:right;margin-top:6px;"><button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="deleteInstallmentGroup(\'' + gid + '\')">Apagar parcelada</button></div></div>';
+  }).join("") : '<div class="empty">Nenhuma conta parcelada. Toque em “Nova Parcelada”.</div>';
+
+  ["expense", "income"].forEach(function (type) {
+    var el = document.getElementById("cat-" + type + "-list");
+    el.innerHTML = allCategories(type).map(function (c) {
+      var custom = (state.customCategories[type] || []).indexOf(c) !== -1;
+      return '<span class="tag ' + (custom ? "forecast" : "example") + '" style="font-size:13px;padding:6px 10px;">' + esc(c) +
+        (custom ? ' <button class="icon-btn" style="padding:0 2px;font-size:12px;" onclick="deleteCategory(\'' + type + "','" + esc(c).replace(/'/g, "\\'") + '\')" title="Apagar categoria">✕</button>' : "") + "</span>";
+    }).join("");
+  });
+}
+function openAccountModal(id) {
+  state.editingAccountId = id || null;
+  document.getElementById("account-modal-title").textContent = id ? "Editar Conta" : "Nova Conta";
+  document.getElementById("account-delete-btn").classList.toggle("hidden", !id);
+  var acc = id ? accountById(id) : null;
+  document.getElementById("a-name").value = acc ? acc.name : "";
+  document.getElementById("a-type").value = acc ? acc.type : "wallet";
+  document.getElementById("a-initial").value = acc ? acc.initial : 0;
+  document.getElementById("a-limit").value = acc && acc.limit ? acc.limit : "";
+  document.getElementById("account-modal").classList.remove("hidden");
+}
+function closeAccountModal() { document.getElementById("account-modal").classList.add("hidden"); }
+function saveAccount(e) {
+  e.preventDefault();
+  var name = document.getElementById("a-name").value.trim();
+  var type = document.getElementById("a-type").value;
+  var initial = parseFloat(document.getElementById("a-initial").value) || 0;
+  var limitRaw = document.getElementById("a-limit").value;
+  var limit = type === "card" && limitRaw !== "" ? parseFloat(limitRaw) : null;
+  if (!name) { toast("Dê um nome à conta.", "err"); return; }
+  if (state.editingAccountId) {
+    var acc = accountById(state.editingAccountId);
+    if (acc) { acc.name = name; acc.type = type; acc.initial = initial; acc.limit = limit; }
+    toast("Conta atualizada.", "ok");
+  } else {
+    state.accounts.push({ id: "acc" + uid(), name: name, type: type, initial: initial, limit: limit });
+    toast("Conta criada.", "ok");
+  }
+  saveAll(); closeAccountModal(); renderAll();
+}
+function deleteAccount() {
+  var id = state.editingAccountId;
+  if (!id) return;
+  if (state.accounts.length <= 1) { toast("Tem de ficar pelo menos uma conta.", "err"); return; }
+  if (state.tx.some(function (t) { return t.accountId === id; })) {
+    toast("Esta conta tem lançamentos. Mude os lançamentos para outra conta antes de apagar.", "err");
+    return;
+  }
+  askConfirm("Apagar conta?", "Apagar a conta “" + accountName(id) + "”?", function () {
+    state.accounts = state.accounts.filter(function (a) { return a.id !== id; });
+    saveAll(); closeAccountModal(); renderAll();
+    toast("Conta apagada.", "ok");
+  });
+}
+function addCategory(e) {
+  e.preventDefault();
+  var name = document.getElementById("new-cat-name").value.trim();
+  var type = document.getElementById("new-cat-type").value;
+  if (!name) return;
+  if (allCategories(type).some(function (c) { return c.toLowerCase() === name.toLowerCase(); })) {
+    toast("Essa categoria já existe.", "err"); return;
+  }
+  state.customCategories[type].push(name);
+  document.getElementById("new-cat-name").value = "";
+  saveAll(); renderAll();
+  toast("Categoria “" + name + "” criada.", "ok");
+}
+function deleteCategory(type, name) {
+  askConfirm("Apagar categoria?", "Apagar a categoria “" + name + "”? Os lançamentos antigos mantêm o nome.", function () {
+    state.customCategories[type] = state.customCategories[type].filter(function (c) { return c !== name; });
+    saveAll(); renderAll();
+    toast("Categoria apagada.", "ok");
+  });
+}
+function openRecurringModal() {
+  fillCategories("r-category", "expense");
+  fillAccounts("r-account");
+  document.getElementById("r-date").value = todayISO();
+  document.getElementById("recurring-modal").classList.remove("hidden");
+}
+function closeRecurringModal() { document.getElementById("recurring-modal").classList.add("hidden"); }
+function saveRecurring(e) {
+  e.preventDefault();
+  var desc = document.getElementById("r-desc").value.trim();
+  var amount = parseFloat(document.getElementById("r-amount").value);
+  var startDate = document.getElementById("r-date").value;
+  if (!desc || isNaN(amount) || amount <= 0 || !startDate) { toast("Preencha descrição, valor e data.", "err"); return; }
+  state.recurring.push({
+    id: "rec" + uid(), desc: desc, amount: amount, startDate: startDate,
+    type: document.getElementById("r-type").value,
+    category: document.getElementById("r-category").value,
+    freq: document.getElementById("r-freq").value,
+    accountId: document.getElementById("r-account").value,
+    active: true
+  });
+  var n = generateRecurring();
+  saveAll(); closeRecurringModal(); renderAll();
+  toast("Recorrente criada. " + n + " lançamento(s) gerado(s).", "ok");
+}
+function toggleRecurring(id) {
+  var r = state.recurring.find(function (x) { return x.id === id; });
+  if (!r) return;
+  r.active = !r.active;
+  if (r.active) generateRecurring();
+  saveAll(); renderAll();
+  toast(r.active ? "Recorrente ativada." : "Recorrente pausada (lançamentos já criados ficam).", "ok");
+}
+function deleteRecurring(id) {
+  var r = state.recurring.find(function (x) { return x.id === id; });
+  if (!r) return;
+  askConfirm("Apagar recorrente?", "Apagar “" + r.desc + "”? Os lançamentos futuros ainda não pagos gerados por ela também são apagados; os pagos ficam.", function () {
+    state.recurring = state.recurring.filter(function (x) { return x.id !== id; });
+    state.tx = state.tx.filter(function (t) { return !(t.recurringId === id && t.status !== "paid"); });
+    saveAll(); renderAll();
+    toast("Recorrente apagada.", "ok");
+  });
+}
+function openInstallmentModal() {
+  fillCategories("i-category", "expense");
+  fillAccounts("i-account");
+  document.getElementById("i-date").value = todayISO();
+  document.getElementById("installment-modal").classList.remove("hidden");
+}
+function closeInstallmentModal() { document.getElementById("installment-modal").classList.add("hidden"); }
+function saveInstallment(e) {
+  e.preventDefault();
+  var desc = document.getElementById("i-desc").value.trim();
+  var total = parseFloat(document.getElementById("i-total").value);
+  var count = parseInt(document.getElementById("i-count").value, 10);
+  var firstDate = document.getElementById("i-date").value;
+  if (!desc || isNaN(total) || total <= 0 || isNaN(count) || count < 2 || count > 60 || !firstDate) {
+    toast("Preencha descrição, valor total, parcelas (2 a 60) e data.", "err"); return;
+  }
+  var type = document.getElementById("i-type").value;
+  var category = document.getElementById("i-category").value;
+  var accountId = document.getElementById("i-account").value;
+  var firstPaid = document.getElementById("i-first-paid").checked;
+  var gid = "par" + uid();
+  var base = Math.floor(total * 100 / count) / 100;
+  var today = todayISO();
+  for (var i = 1; i <= count; i++) {
+    var amount = i === count ? Math.round((total - base * (count - 1)) * 100) / 100 : base;
+    var date = addMonthsISO(firstDate, i - 1);
+    state.tx.push({
+      id: uid(), desc: desc + " (" + i + "/" + count + ")", baseDesc: desc, amount: amount,
+      type: type, category: category, date: date,
+      status: i === 1 && firstPaid ? "paid" : (date <= today ? "pending" : "forecast"),
+      example: false, accountId: accountId,
+      installmentId: gid, installmentIndex: i, installmentCount: count
+    });
+  }
+  saveAll(); closeInstallmentModal(); renderAll();
+  toast("Parcelada criada: " + count + " parcelas de " + fmt(base) + ".", "ok");
+}
+function deleteInstallmentGroup(gid) {
+  var list = state.tx.filter(function (t) { return t.installmentId === gid; });
+  if (!list.length) return;
+  askConfirm("Apagar parcelada?", "Apagar as " + list.length + " parcelas de “" + (list[0].baseDesc || list[0].desc) + "”, incluindo as já pagas?", function () {
+    state.tx = state.tx.filter(function (t) { return t.installmentId !== gid; });
+    saveAll(); renderAll();
+    toast("Parcelada apagada.", "ok");
   });
 }
 
@@ -926,11 +1388,11 @@ function download(filename, text, mime) {
 }
 function exportData(kind) {
   if (kind === "csv") {
-    var rows = [["descricao", "valor_eur", "tipo", "categoria", "data", "status"]];
-    state.tx.forEach(function (t) { rows.push([t.desc, t.amount, t.type, t.category, t.date, t.status]); });
+    var rows = [["descricao", "valor_eur", "tipo", "categoria", "data", "status", "conta"]];
+    state.tx.forEach(function (t) { rows.push([t.desc, t.amount, t.type, t.category, t.date, t.status, accountName(t.accountId)]); });
     download("financaspro.csv", rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n"), "text/csv");
   } else {
-    download("financaspro.json", JSON.stringify(state.tx, null, 2), "application/json");
+    download("financaspro.json", JSON.stringify({ versao: "1.1.0", lancamentos: state.tx, contas: state.accounts, categorias: state.customCategories, recorrentes: state.recurring }, null, 2), "application/json");
   }
   toast("Dados exportados.", "ok");
 }
@@ -944,9 +1406,12 @@ function removeExamples() {
   });
 }
 function resetAll() {
-  askConfirm("Apagar todos os dados?", "Apagar TODOS os lançamentos? Esta ação não pode ser desfeita.", function () {
+  askConfirm("Apagar todos os dados?", "Apagar TODOS os lançamentos, recorrentes e categorias criadas, e pôr os saldos iniciais a zero? Esta ação não pode ser desfeita.", function () {
     state.tx = [];
-    saveTx(); renderAll();
+    state.recurring = [];
+    state.customCategories = { income: [], expense: [] };
+    state.accounts = defaultAccounts();
+    saveAll(); renderAll();
     toast("Todos os dados foram apagados.", "err");
   });
 }
@@ -965,6 +1430,7 @@ window.addEventListener("resize", function () { if (state.tab === "dashboard") r
 function renderAll() {
   renderDashboard();
   renderTransactionsTable();
+  renderAccounts();
   renderForecast();
   renderReports();
 }
